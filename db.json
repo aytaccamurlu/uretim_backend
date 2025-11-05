@@ -150,7 +150,7 @@
       "Operasyon": "Op2",
       "Operator": "Ayşe",
       "BaslamaZamani": "2025-11-05T07:49:01.216Z",
-      "BitisZamani": null,
+      "BitisZamani": "2025-11-05T10:12:07.197Z",
       "PlanMiktar": 0,
       "GercekUretim": 0,
       "DurusSureleri": 2,
@@ -163,7 +163,7 @@
       "Operasyon": "Op1",
       "Operator": "Ali",
       "BaslamaZamani": "2025-11-05T07:56:24.954Z",
-      "BitisZamani": null,
+      "BitisZamani": "2025-11-05T10:12:05.914Z",
       "PlanMiktar": 60,
       "GercekUretim": 0,
       "DurusSureleri": 6,
@@ -209,32 +209,6 @@
       "FireMiktar": 2
     },
     {
-      "id": "12fb4283-6476-4baa-a4be-a004746a0dab",
-      "IsEmriNo": "001",
-      "StokKod": "Mamül01",
-      "Operasyon": "Op1",
-      "Operator": "Ali",
-      "BaslamaZamani": "2025-11-05T08:24:20.762Z",
-      "BitisZamani": "2025-11-05T08:51:20.962Z",
-      "PlanMiktar": 0,
-      "GercekUretim": 0,
-      "DurusSureleri": 2,
-      "FireMiktar": 2
-    },
-    {
-      "id": "7a5c36e5-2847-4e71-b393-480187cc7b4b",
-      "IsEmriNo": "001",
-      "StokKod": "Mamül01",
-      "Operasyon": "Op1",
-      "Operator": "Ali",
-      "BaslamaZamani": "2025-11-05T08:33:04.187Z",
-      "BitisZamani": "2025-11-05T08:33:53.151Z",
-      "PlanMiktar": 50,
-      "GercekUretim": 0,
-      "DurusSureleri": 5,
-      "FireMiktar": 5
-    },
-    {
       "id": "01b26499-f13c-4310-b054-0057a101760a",
       "IsEmriNo": "001",
       "StokKod": "Mamül01",
@@ -272,6 +246,45 @@
       "GercekUretim": 0,
       "DurusSureleri": 2,
       "FireMiktar": 2
+    },
+    {
+      "id": "4083c8f1-4378-4dff-b377-040d7a309143",
+      "IsEmriNo": "001",
+      "StokKod": "Mamül01",
+      "Operasyon": "Op1",
+      "Operator": "Ali",
+      "BaslamaZamani": "2025-11-05 11:49:37",
+      "BitisZamani": "2025-11-05 11:49:37",
+      "PlanMiktar": 23,
+      "GercekUretim": 0,
+      "DurusSureleri": 2,
+      "FireMiktar": 2
+    },
+    {
+      "id": "177542e5-36a0-44a1-a147-02db1525cac9",
+      "IsEmriNo": "002",
+      "StokKod": "Mamül02",
+      "Operasyon": "Op2",
+      "Operator": "Ayşe",
+      "BaslamaZamani": "2025-11-05 11:49:37",
+      "BitisZamani": "2025-11-05T10:33:14.088Z",
+      "PlanMiktar": 23,
+      "GercekUretim": 0,
+      "DurusSureleri": 2,
+      "FireMiktar": 2
+    },
+    {
+      "id": "113e5874-2ab2-4902-97b0-2bd670dc14a8",
+      "IsEmriNo": "002",
+      "StokKod": "Mamül03",
+      "Operasyon": "Op2",
+      "Operator": "Ali",
+      "BaslamaZamani": "2025-11-05 11:49:37",
+      "BitisZamani": "2025-11-05T10:34:45.868Z",
+      "PlanMiktar": 5,
+      "GercekUretim": 0,
+      "DurusSureleri": 5,
+      "FireMiktar": 5
     }
   ]
 }

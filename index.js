@@ -7,8 +7,7 @@ const app = express();
 
 let uretimDetaylari = [];
 
- const moment = require("moment-timezone")
-const nowTR = moment().tz("Europe/Istanbul").format("YYYY-MM-DD HH:mm:ss")
+
 
 const fs = require("fs");
 const DB_PATH = "./db.json";
@@ -40,10 +39,9 @@ app.post("/baslat", (req, res) => {
     StokKod,
     Operasyon,
     Operator,
-BaslamaZamani: nowTR,
-BitisZamani: nowTR,
-    // BaslamaZamani: new Date().toISOString(),
-    // BitisZamani: null,
+
+    BaslamaZamani: new Date().toISOString(),
+    BitisZamani: null,
     PlanMiktar: Number(PlanMiktar) || 0,
     GercekUretim: Number(GercekUretim) || 0,
     DurusSureleri: Number(DurusSureleri) || 0,
