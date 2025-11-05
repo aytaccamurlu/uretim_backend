@@ -1,84 +1,114 @@
-// index.js
 const express = require("express");
 const cors = require("cors");
-const fs = require("fs").promises;
-const path = require("path");
+const { v4: uuidv4 } = require("uuid");
 
 const app = express();
-const PORT = 3000;
-const DB_PATH = path.join(__dirname, "db.json");
+ const PORT = 3001;
 
+let uretimDetaylari = [];
+
+ const moment = require("moment-timezone")
+const nowTR = moment().tz("Europe/Istanbul").format("YYYY-MM-DD HH:mm:ss")
+
+const fs = require("fs");
+const DB_PATH = "./db.json";
+if (fs.existsSync(DB_PATH)) {
+  const data = JSON.parse(fs.readFileSync(DB_PATH, "utf8"));
+  uretimDetaylari = data.uretimDetaylari || [];
+}
+function saveDB() {
+  fs.writeFileSync(DB_PATH, JSON.stringify({ uretimDetaylari }, null, 2));
+}
 app.use(cors());
 app.use(express.json());
 
-// JSON dosyasını oku
-const readDB = async () => {
-  const data = await fs.readFile(DB_PATH, "utf-8");
-  return JSON.parse(data);
-};
 
-// JSON dosyasına yaz
-const writeDB = async (data) => {
-  await fs.writeFile(DB_PATH, JSON.stringify(data, null, 2));
-};
 
-// TÜM PERSONELLERİ GETİR
-app.get("/personeller", async (req, res) => {
-  const db = await readDB();
-  res.json(db.personeller || []);
-});
+// BAŞLAT
+app.post("/baslat", (req, res) => {
+  const { IsEmriNo,StokKod, Operasyon, Operator, PlanMiktar, GercekUretim, DurusSureleri, FireMiktar } = req.body;
 
-// PERSONEL EKLE
-app.post("/personeller", async (req, res) => {
-  const { isim, departman, girisSaati, cikisSaati } = req.body;
-  if (!isim || !departman) {
-    return res.status(400).json({ error: "İsim ve departman gerekli" });
+  if (!IsEmriNo || !Operasyon || !Operator) {
+    return res.status(400).json({ message: "İş Emri, Operasyon ve Operator gerekli!" });
   }
 
-  const db = await readDB();
-  const newPersonel = {
-    id: Date.now(), // eşsiz id üret
-    isim,
-    departman,
-    girisSaati,
-    cikisSaati,
+  const id = uuidv4();
+
+  const yeniKayit = {
+    id,
+    IsEmriNo,
+    StokKod,
+    Operasyon,
+    Operator,
+BaslamaZamani: nowTR,
+BitisZamani: nowTR,
+    // BaslamaZamani: new Date().toISOString(),
+    // BitisZamani: null,
+    PlanMiktar: Number(PlanMiktar) || 0,
+    GercekUretim: Number(GercekUretim) || 0,
+    DurusSureleri: Number(DurusSureleri) || 0,
+    FireMiktar: Number(FireMiktar) || 0
   };
 
-  db.personeller = db.personeller || [];
-  db.personeller.push(newPersonel);
-  await writeDB(db);
-  console.log("POST:", newPersonel);
-  res.status(201).json(newPersonel);
+  uretimDetaylari.push(yeniKayit);
+
+  // REACT exact expected
+  res.json({ message: "İş Emri Başlatıldı", id });
+   saveDB();
 });
 
-// PERSONEL SİL
-app.delete("/personeller/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
-  const db = await readDB();
-  const before = db.personeller?.length || 0;
-  db.personeller = db.personeller.filter((p) => p.id !== id);
-  const after = db.personeller.length;
-  await writeDB(db);
-  console.log(`DELETE: removed item id=${id}, total ${before}→${after}`);
-  res.json({ success: true });
+// TÜM DETAY
+app.get("/uretimDetaylari", (req, res) => {
+  res.json(uretimDetaylari);
 });
 
-// PERSONEL GÜNCELLE
-app.put("/personeller/:id", async (req, res) => {
-  const id = Number(req.params.id);
-  const updatedData = req.body;
-  const db = await readDB();
+// BİTİR
+app.post("/uretimgiris", (req, res) => {
+  const { id } = req.body;
+  const item = uretimDetaylari.find(i => i.id === id);
 
-  db.personeller = db.personeller.map((p) =>
-    p.id === id ? { ...p, ...updatedData } : p
-  );
-  await writeDB(db);
+  if (!item) return res.status(400).json({ message: "kayıt yok" });
 
-  const updatedPersonel = db.personeller.find((p) => p.id === id);
-  console.log("PUT:", updatedPersonel);
-  res.json(updatedPersonel);
+  item.BitisZamani = new Date().toISOString();
+  res.json({ message: "ok" });
+ saveDB();
+});
+// SİL
+app.post("/sil", (req, res) => {
+  console.log("[/sil] body:", req.body);
+
+  const { id } = req.body;
+  if (!id) {
+    console.log("[/sil] hata: id yok");
+    return res.status(400).json({ message: "id gerekli" });
+  }
+
+  const exists = uretimDetaylari.find(i => i.id === id);
+  if (!exists) {
+    console.log("[/sil] hata: kayıt bulunamadı, id:", id);
+    return res.status(404).json({ message: "kayıt bulunamadı" });
+  }
+
+  uretimDetaylari = uretimDetaylari.filter(i => i.id !== id);
+  console.log("[/sil] silindi:", id, "kalan:", uretimDetaylari.length);
+
+  // opsiyonel: silme sonrası güncel listeyi dön
+  res.json({ message: "silindi", id, kalanSayisi: uretimDetaylari.length, uretimDetaylari });
+saveDB();
 });
 
-app.listen(PORT, () =>
-  console.log(`✅ Backend running on http://localhost:${PORT}`)
-);
+// GÜNCELLE
+app.post("/guncelle", (req, res) => {
+  const { id, PlanMiktar, GercekUretim, DurusSureleri, FireMiktar } = req.body;
+  const item = uretimDetaylari.find(i => i.id === id);
+  if (!item) return res.status(400).json({ message: "kayıt yok" });
+
+  item.PlanMiktar = Number(PlanMiktar);
+  item.GercekUretim = Number(GercekUretim);
+  item.DurusSureleri = Number(DurusSureleri);
+  item.FireMiktar = Number(FireMiktar);
+
+  res.json({ message: "güncellendi" });
+ saveDB();
+});
+app.listen(PORT, () => console.log(`Backend http://localhost:${PORT} çalışıyor`));
